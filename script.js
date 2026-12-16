@@ -292,104 +292,10 @@ function runPageDropAnimation() {
   });
 }
 
-// ===== WHITE LOGO OPEN SPLASH → FLY TO TOP NAV LOGO =====
-function runLogoSplash(then) {
-  const splash = document.getElementById('pageSplash');
-  const navLogo = document.querySelector('.logo-nav');
-  const navLogoImg = navLogo ? navLogo.querySelector('img') : null;
-  const splashInner = splash ? splash.querySelector('.splash-inner') : null;
-  const splashLogo = splash ? splash.querySelector('.splash-logo') : null;
-
-  const finish = () => {
-    if (navLogo) {
-      navLogo.classList.remove('logo-await-splash');
-      navLogo.classList.add('logo-splash-landed');
-    }
-    if (splash) {
-      splash.classList.add('splash-hide');
-      setTimeout(() => {
-        splash.classList.add('splash-done');
-        if (typeof then === 'function') then();
-      }, 350);
-    } else if (typeof then === 'function') {
-      then();
-    }
-  };
-
-  if (!splash || !splashInner || !splashLogo) {
-    finish();
-    return;
-  }
-
-  // Play once per browser session
-  try {
-    if (sessionStorage.getItem('ebd-splash-shown') === '1') {
-      splash.classList.add('splash-done');
-      if (navLogo) {
-        navLogo.classList.remove('logo-await-splash');
-        navLogo.classList.add('logo-splash-landed');
-      }
-      if (typeof then === 'function') then();
-      return;
-    }
-    sessionStorage.setItem('ebd-splash-shown', '1');
-  } catch (e) {
-    // sessionStorage blocked – still play once this load
-  }
-
-  // Hide real nav logo until splash lands on it
-  if (navLogo) navLogo.classList.add('logo-await-splash');
-
-  // 1) Center intro, 2) fly to top logo, 3) reveal real logo
-  const holdMs = 1100;
-  const flyMs = 850;
-
-  setTimeout(() => {
-    // Measure current splash logo and target nav logo
-    const from = splashLogo.getBoundingClientRect();
-    let to = null;
-    if (navLogoImg) {
-      // Temporarily show target so we get correct size/position
-      navLogo.classList.remove('logo-await-splash');
-      to = navLogoImg.getBoundingClientRect();
-      navLogo.classList.add('logo-await-splash');
-    }
-
-    if (!to || to.width < 2) {
-      // Fallback: simple fade if nav logo not measurable
-      finish();
-      return;
-    }
-
-    const scaleX = to.width / from.width;
-    const scaleY = to.height / from.height;
-    const scale = Math.min(scaleX, scaleY);
-
-    // Centers
-    const fromCx = from.left + from.width / 2;
-    const fromCy = from.top + from.height / 2;
-    const toCx = to.left + to.width / 2;
-    const toCy = to.top + to.height / 2;
-
-    const dx = toCx - fromCx;
-    const dy = toCy - fromCy;
-
-    // Start fly: clear bg, move + scale splash-inner toward nav logo
-    splash.classList.add('splash-fly');
-    // Force reflow so transition applies
-    void splashInner.offsetWidth;
-    splashInner.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
-
-    setTimeout(finish, flyMs);
-  }, holdMs);
-}
-
 // Run all page-open animations
 function startPageAnimations() {
-  runLogoSplash(() => {
-    runSocialBarAnimation();
-    runPageDropAnimation();
-  });
+  runSocialBarAnimation();
+  runPageDropAnimation();
 }
 
 if (document.readyState === 'loading') {
